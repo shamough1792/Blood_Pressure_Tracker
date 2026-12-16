@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('node:path');
 const bodyParser = require('body-parser');
 const fileUpload = require('express-fileupload');
 const defaultDb = require('./db');
@@ -13,10 +14,11 @@ function createApp(options = {}) {
         sessionSecret: process.env.SESSION_SECRET
     });
     const app = express();
+    app.set('views', path.join(__dirname, 'views'));
     app.use(bodyParser.urlencoded({ extended: true }));
     app.use(bodyParser.json());
     app.set('view engine', 'ejs');
-    app.use(express.static('public'));
+    app.use(express.static(path.join(__dirname, 'public')));
     app.use(fileUpload({ limits: { fileSize: 10 * 1024 * 1024 }, abortOnLimit: true }));
     app.use(require('./routes/health')(db));
     app.use(require('./routes/portal')(db));

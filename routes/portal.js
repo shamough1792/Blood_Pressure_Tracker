@@ -14,17 +14,22 @@ router.get('/', (req, res, next) => {
 });
 
 // 血壓記錄頁
-router.get('/bp/:userId', (req, res) => {
+router.get('/bp/:userId', (req, res, next) => {
     const userId = req.params.userId;
     db.query('SELECT name FROM users WHERE id = ?', [userId], (err, users) => {
-        if (err || !users.length) return res.redirect('/');
-        res.render('index', {
-            successMessage: null,
-            titleSuffix: process.env.TITLE_SUFFIX || '',
-            userId,
-            userName: users[0].name,
-            actionToken: createUserActionToken(process.env.SESSION_SECRET, userId)
-        });
+        if (err) return next(err);
+        if (!users.length) return res.redirect('/');
+        try {
+            res.render('index', {
+                successMessage: null,
+                titleSuffix: process.env.TITLE_SUFFIX || '',
+                userId,
+                userName: users[0].name,
+                actionToken: createUserActionToken(process.env.SESSION_SECRET, userId)
+            });
+        } catch (error) {
+            next(error);
+        }
     });
 });
 

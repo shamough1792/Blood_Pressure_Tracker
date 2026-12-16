@@ -34,6 +34,18 @@ test('正確帳密簽發的 session token 可驗證', () => {
     assert.equal(auth.credentialsMatch('admin', 'secret'), true);
 });
 
+test('管理員認證支援磁碟保存的 scrypt 密碼雜湊', () => {
+    const salt = crypto.randomBytes(16);
+    const passwordHash = crypto.scryptSync('desktop-password', salt, 64).toString('hex');
+    const auth = createAdminAuth({
+        username: 'admin', passwordSalt: salt.toString('hex'), passwordHash,
+        sessionSecret: CONFIG.sessionSecret
+    });
+    assert.equal(auth.credentialsMatch('admin', 'desktop-password'), true);
+    assert.equal(auth.credentialsMatch('admin', 'incorrect'), false);
+    assert.equal(auth.credentialsMatch('other', 'desktop-password'), false);
+});
+
 test('錯誤帳密、偽造或無效 token 均遭拒絕', () => {
     const auth = createAdminAuth(CONFIG);
     const token = createSessionToken(auth, NOW);

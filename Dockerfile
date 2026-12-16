@@ -5,7 +5,10 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package*.json ./
-RUN npm ci --omit=dev
+RUN apk add --no-cache --virtual .build-deps python3 make g++ \
+    && npm ci --omit=dev --ignore-scripts \
+    && npm rebuild better-sqlite3 \
+    && apk del .build-deps
 
 COPY . .
 

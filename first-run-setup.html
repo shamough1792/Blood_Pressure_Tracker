@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';">
+    <title>首次設定</title>
+    <style>
+        :root { color-scheme: light; font: 16px "Segoe UI", sans-serif; color: #18324a; background: #f3f7fb; }
+        body { margin: 0; padding: 24px 32px 0; }
+        main { max-width: 760px; margin: 0 auto; padding-bottom: 8px; }
+        h1 { margin: 0 0 8px; font-size: 25px; }
+        p { color: #52677a; line-height: 1.55; }
+        fieldset { border: 1px solid #d7e1eb; border-radius: 12px; margin: 14px 0; padding: 14px 18px; background: white; }
+        legend { font-weight: 700; padding: 0 6px; }
+        label { display: block; margin: 13px 0 6px; font-weight: 600; }
+        input[type=password] { box-sizing: border-box; width: 100%; padding: 11px; border: 1px solid #b9c8d6; border-radius: 7px; font: inherit; }
+        .choice { display: flex; align-items: flex-start; gap: 9px; margin: 12px 0; font-weight: 400; }
+        .choice input { margin-top: 4px; }
+        button { cursor: pointer; border: 0; border-radius: 8px; padding: 11px 15px; font: inherit; font-weight: 700; }
+        #selectBackup { color: #155b91; background: #e8f3fb; }
+        .actions { position: sticky; bottom: 0; padding: 10px 0 20px; background: #f3f7fb; }
+        #finish { width: 100%; min-height: 50px; color: white; background: #1769aa; margin-top: 4px; font-size: 17px; }
+        #finish:disabled { cursor: progress; opacity: .75; }
+        #fileName { font-size: 14px; overflow-wrap: anywhere; }
+        #error { color: #b42318; min-height: 24px; margin: 6px 0; }
+        #status { color: #155b91; font-weight: 600; min-height: 24px; margin: 6px 0; }
+        #importSummary { border: 1px solid #b8d8ed; border-radius: 10px; padding: 14px 18px; background: #fff; }
+        #importSummary h2 { font-size: 18px; margin: 4px 0; }
+        #importSummary table { width: 100%; border-collapse: collapse; text-align: left; }
+        #importSummary th, #importSummary td { padding: 7px; border-bottom: 1px solid #e3eaf0; }
+        #importSummary td:nth-child(2) { text-align: right; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>歡迎使用血壓記錄系統</h1>
+    <p>首次啟動需要設定管理員密碼，並選擇匯入舊備份或建立空白資料庫。資料會保存在這部 Windows 電腦。</p>
+    <fieldset id="dataSource">
+        <legend>1. 選擇資料來源</legend>
+        <label class="choice"><input type="radio" name="dataSource" value="blank" checked> 建立空白資料庫</label>
+        <label class="choice"><input type="radio" name="dataSource" value="import"> 匯入 MariaDB SQL／SQL.GZ 備份</label>
+        <button id="selectBackup" type="button" hidden>選擇 SQL 備份</button>
+        <p id="fileName">尚未選擇備份檔</p>
+        <small>匯入前會顯示資料表摘要供確認，原始備份不會修改。</small>
+    </fieldset>
+    <fieldset>
+        <legend>2. 設定管理員密碼</legend>
+        <p>管理員帳號固定為 <strong>admin</strong>，密碼至少 8 個字元。</p>
+        <label for="password">密碼</label>
+        <input id="password" type="password" autocomplete="new-password">
+        <label for="confirmPassword">再次輸入密碼</label>
+        <input id="confirmPassword" type="password" autocomplete="new-password">
+    </fieldset>
+    <section id="importSummary" hidden></section>
+    <footer class="actions">
+        <p id="error" role="alert"></p>
+        <p id="status" role="status" hidden></p>
+        <button id="finish" type="button">完成設定並啟動</button>
+    </footer>
+</main>
+<script src="first-run-renderer.js"></script>
+</body>
+</html>
