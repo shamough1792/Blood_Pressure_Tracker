@@ -1,17 +1,21 @@
 {
   "name": "blood-pressure-tracker",
   "version": "2.11.0",
-  "main": "index.js",
+  "main": "electron-main.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "start:desktop": "npm run postinstall && electron .",
+    "test": "npm rebuild better-sqlite3 && node --test",
+    "postinstall": "electron-rebuild --force --which-module better-sqlite3 --version 43.9.2",
+    "dist:win": "npm run postinstall && electron-builder --win portable"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "家庭血壓記錄與管理系統",
   "dependencies": {
-    "body-parser": "^1.20.8",
+    "better-sqlite3": "12.11.1",
+    "body-parser": "^1.20.9",
     "csv-writer": "^1.6.0",
     "dotenv": "^17.4.2",
     "ejs": "^3.1.10",
@@ -22,5 +26,50 @@
   },
   "overrides": {
     "uuid": "^11.1.1"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "4.2.1",
+    "electron": "43.9.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.shamough1792.bloodpressuretracker",
+    "productName": "Blood Pressure Tracker",
+    "asar": true,
+    "npmRebuild": false,
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "files": [
+      "first-run-setup.html",
+      "first-run-renderer.js",
+      "first-run-preload.js",
+      "app.js",
+      "db.js",
+      "electron-main.js",
+      "server.js",
+      "lib/**/*",
+      "middleware/**/*",
+      "mariadb/**/*",
+      "routes/**/*",
+      "sqlite/**/*",
+      "views/**/*",
+      "public/**/*",
+      "package.json",
+      "!**/*.test.js",
+      "!**/.env*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "artifactName": "Blood Pressure Tracker.${ext}",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
   }
 }
